@@ -1,0 +1,17 @@
+<?php
+require_once __DIR__.'/_init.php';require_once __DIR__.'/_layout.php';$pdo=db();$error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){csrf_check();$action=$_POST['action']??'';$id=(int)($_POST['id']??0);
+ if($action==='delete'){$pdo->prepare('DELETE FROM staff_users WHERE id=?')->execute([$id]);flash('success','Staff account deleted.');redirect('staff.php');}
+ $name=trim($_POST['name']??'');$email=trim($_POST['email']??'');$pw=(string)($_POST['password']??'');$role=in_array($_POST['role']??'',['manager','staff','kitchen'],true)?$_POST['role']:'staff';$active=isset($_POST['is_active'])?1:0;
+ if(!$name||!filter_var($email,FILTER_VALIDATE_EMAIL))$error='Enter a name and a valid email.';
+ elseif((!$id||$pw!=='')&&strlen($pw)<12)$error='Use a password of at least 12 characters.';
+ else try{
+  if($id){$pdo->prepare('UPDATE staff_users SET name=?,email=?,role=?,is_active=? WHERE id=?')->execute([$name,$email,$role,$active,$id]);if($pw!=='')$pdo->prepare('UPDATE staff_users SET password_hash=? WHERE id=?')->execute([password_hash($pw,PASSWORD_DEFAULT),$id]);}
+  else $pdo->prepare('INSERT INTO staff_users(name,email,password_hash,role,is_active) VALUES(?,?,?,?,?)')->execute([$name,$email,password_hash($pw,PASSWORD_DEFAULT),$role,$active]);
+  flash('success','Staff account saved.');redirect('staff.php');
+ }catch(PDOException $e){$error='Could not save the account. The email may already be in use.';}
+}
+$edit=edit_row('staff_users');$rows=$pdo->query('SELECT id,name,email,role,is_active FROM staff_users ORDER BY created_at DESC')->fetchAll();
+admin_header('Staff & Roles','staff');?><div class="page-title"><div><h1>Staff &amp; Roles</h1><p>Manage staff records for manager, service and kitchen teams.</p></div></div><?php if($error):?><div class="alert error"><?=e($error)?></div><?php endif;?>
+<div class="panel"><h2><?=$edit?'Edit staff member':'Add staff member'?></h2><form method="post" class="form-grid"><?=hidden_fields('save',(int)($edit['id']??0))?><div class="field"><label>Name</label><input name="name" required value="<?=e($edit['name']??'')?>"></div><div class="field"><label>Email</label><input type="email" name="email" required value="<?=e($edit['email']??'')?>"></div><div class="field"><label><?=$edit?'New password (leave blank to keep)':'Temporary password (12+ characters)'?></label><input type="password" name="password" autocomplete="new-password" <?=$edit?'':'required minlength="12"'?>></div><div class="field"><label>Role</label><select name="role"><?php foreach(['staff'=>'Staff','manager'=>'Manager','kitchen'=>'Kitchen'] as $v=>$l):?><option value="<?=$v?>" <?=($edit['role']??'')===$v?'selected':''?>><?=$l?></option><?php endforeach;?></select></div><div class="field"><label><input type="checkbox" name="is_active" <?=(!$edit||$edit['is_active'])?'checked':''?>> Active</label></div><div class="field full actions"><button class="btn">Save</button><?php if($edit):?><a class="btn secondary" href="staff.php">Cancel</a><?php endif;?></div></form></div>
+<div class="panel table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody><?php foreach($rows as $r):?><tr><td><?=e($r['name'])?></td><td><?=e($r['email'])?></td><td><?=e(ucfirst($r['role']))?></td><td><?=$r['is_active']?'Active':'Inactive'?></td><td><?=row_actions((int)$r['id'],'Delete this staff account?')?></td></tr><?php endforeach;?></tbody></table></div><?php admin_footer();

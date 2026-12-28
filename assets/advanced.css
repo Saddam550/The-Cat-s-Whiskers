@@ -1,0 +1,37 @@
+/* Advanced motion + design layer. Loaded after style.css. */
+.fx-head{position:sticky;top:0;z-index:30}
+.fx-head .site-header{position:relative;top:auto}
+.fx-on .fx-head,.fx-rolly .fx-head{position:fixed;left:0;right:0}
+html.fx-on,html.fx-rolly{scroll-behavior:auto}
+.fx-on #luxy{top:0;left:0;padding-top:var(--fx-head);display:flow-root}
+.fx-rolly .rolly-view{padding-top:var(--fx-head);display:flow-root}
+.fx-progress{position:fixed;left:0;top:0;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,var(--wine),var(--gold));z-index:60;pointer-events:none}
+.site-header{transition:box-shadow .3s,background .3s}
+.fx-scrolled .site-header{box-shadow:0 10px 34px rgba(45,30,24,.12)}
+.nav-wrap{transition:height .3s}
+@media(min-width:681px){.fx-scrolled .nav-wrap{height:68px}}
+.simpleParallax{width:100%}
+.btn,.nav-cta{position:relative;overflow:hidden;isolation:isolate}
+.btn:after,.nav-cta:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s}
+.btn:hover:after,.nav-cta:hover:after{transform:translateX(120%)}
+.dish-card{border-radius:14px;overflow:hidden;transition:box-shadow .4s}
+.dish-card:hover{box-shadow:0 24px 50px rgba(75,30,40,.18)}
+.dish-card img,.gallery-grid img{transition:filter .4s}
+.dish-card:hover img,.gallery-grid img:hover{filter:saturate(1.18) brightness(1.05)}
+.photo-stack .simpleParallax{border-radius:220px 220px 14px 14px}
+.feature-band{background:radial-gradient(circle at 15% 20%,#8a3a49,transparent 45%),radial-gradient(circle at 85% 90%,#6b4a2c,transparent 45%),var(--wine2)}
+.feature-row>div{padding:30px 20px;border:1px solid rgba(255,255,255,.12);border-radius:16px;background:rgba(255,255,255,.05);backdrop-filter:blur(6px)}
+.hero{position:relative;overflow:hidden}
+.hero-image{animation:fx-kenburns 18s ease-in-out infinite alternate}
+@keyframes fx-kenburns{from{background-size:cover}to{filter:saturate(1.15) brightness(1.05)}}
+.fx-orb{position:absolute;border:1px solid var(--gold);border-radius:50%;pointer-events:none;opacity:.5}
+.fx-orb.a{width:190px;height:190px;left:-60px;top:70px}
+.fx-orb.b{width:90px;height:90px;left:44%;bottom:60px}
+.fx-marquee{overflow:hidden;background:var(--paper);border-block:1px solid var(--line);padding:20px 0;white-space:nowrap}
+.fx-marquee div{display:inline-flex;animation:fx-marquee 28s linear infinite}
+.fx-marquee span{font:italic 34px var(--serif);color:var(--wine);padding-right:38px}
+@keyframes fx-marquee{to{transform:translateX(-50%)}}
+.fx-bigtext{overflow:hidden;white-space:nowrap;font:italic clamp(70px,13vw,190px)/1.1 var(--serif);color:transparent;-webkit-text-stroke:1px var(--gold);padding:10px 0;user-select:none}
+.gallery-grid figure{margin:0;overflow:hidden;border-radius:14px;align-self:start}
+@media(min-width:901px){.gallery-grid{gap:36px 20px}.gallery-grid figure:nth-child(2) img,.gallery-grid figure:nth-child(5) img{height:410px}.gallery-grid figure:nth-child(3) img{height:280px}}
+@media(prefers-reduced-motion:reduce){.fx-marquee div,.hero-image{animation:none}.fx-progress{display:none}}
